@@ -19,14 +19,50 @@ half_add_sub_tb.v	Stimulus and VCD generation
 
 ### Verilog Program
 ```
+// gedit half_add_sub.v module half_adder ( input wire A, input wire B, output wire Sum, output wire Carry ); assign Sum = A ^ B; // XOR assign Carry = A & B; // AND endmodule
+
+module half_subtractor ( input wire A, input wire B, output wire Diff, output wire Borrow ); assign Diff = A ^ B; // XOR assign Borrow = (~A) & B; // A' . B endmodule
 ```
 ### Testbench Program
+```
+// gedit tb3.v module tb3; reg A, B; wire Sum, Carry; wire Diff, Borrow;
 
+// Instantiate the Half Adder
+half_adder ha_uut (
+    .A(A),
+    .B(B),
+    .Sum(Sum),
+    .Carry(Carry)
+);
 
+// Instantiate the Half Subtractor
+half_subtractor hs_uut (
+    .A(A),
+    .B(B),
+    .Diff(Diff),
+    .Borrow(Borrow)
+);
+
+initial begin
+    // ---- VCD dump setup ----
+    $dumpfile("half_add_sub.vcd");   // name of the VCD file to be generated
+    $dumpvars(0, tb3);                // dump all signals in this testbench hierarchy
+
+    // ---- Apply all 4 input combinations ----
+    $monitor("Time=%0t A=%b B=%b | Sum=%b Carry=%b | Diff=%b Borrow=%b",
+               $time, A, B, Sum, Carry, Diff, Borrow);
+    A = 0; B = 0; #10;
+    A = 0; B = 1; #10;
+    A = 1; B = 0; #10;
+    A = 1; B = 1; #10;
+
+    #10 $finish;
+end
+endmodule
+```
 ### Truth Table
 
-
-<img width="645" height="87" alt="TT3" src="https://github.com/user-attachments/assets/37e33bb3-d647-45d5-b610-c255d7e41b8b" />
+<img width="645" height="87" alt="image" src="https://github.com/user-attachments/assets/ef584483-7333-4d2b-b874-7f478b3866af" />
 
 ### Simulation Procedure
 
@@ -75,17 +111,17 @@ o	Borrow
 The waveform should agree with the truth table.
 
 ### Expected Result
-
+<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/badf9610-444c-458b-a267-5cfee90280e0" />
 The Half Adder and Half Subtractor were realized using Verilog HDL:
 
-•	Sum = A⊕B, Carry = A.B
-•	Diff = A⊕B, Borrow = A'.B
+• Sum = A⊕B, Carry = A.B • Diff = A⊕B, Borrow = A'.B
 
 The design was compiled and simulated using Synopsys VCS, and the functionality was verified using DVE waveform analysis, matching the expected truth table.
-
 ### Output
+<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/7bb544bb-634a-4050-953a-27dc3c73f402" />
 
-
+<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/ce743c5d-232c-4a32-92c2-10665f996e12" />
+  
 ### Viva-Voce Questions
 
 •	What is a Half Adder, and what are its limitations compared to a Full Adder?
